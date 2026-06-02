@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: #FFDB4D;
+  --color-dark: #0A0A0A;
+  --color-muted: #1A1A1A;
+  --color-accent: #3D3D3D;
+}
+
+@layer base {
+  body {
+    @apply bg-dark text-[#F5F5F5] font-sans antialiased selection:bg-primary selection:text-dark;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .tracking-extrawide {
+    @apply tracking-[0.3em];
+  }
+  .text-shadow-glow {
+    text-shadow: 0 0 10px rgba(255, 219, 77, 0.3);
+  }
+  .shadow-gold {
+    box-shadow: 0 0 30px rgba(255, 219, 77, 0.15);
+  }
+}

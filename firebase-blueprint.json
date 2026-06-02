@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "UserPhoto": {
+      "title": "User Photo",
+      "description": "An image uploaded by a user for personal progress or community sharing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "type": { "type": "string", "enum": ["progress", "lifestyle"] },
+        "dayCount": { "type": "number", "description": "Day number for progress tracking (e.g. 1, 15, 30)" },
+        "caption": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "moderationReason": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "imageUrl", "type", "moderationStatus", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Mustard Subscription",
+      "description": "An automated restock subscription for Mr Mustard products.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["monthly", "bi-monthly", "quarterly"] },
+        "status": { "type": "string", "enum": ["active", "paused", "cancelled"] },
+        "nextDeliveryDate": { "type": "string", "format": "date-time" },
+        "lastDeliveryDate": { "type": "string", "format": "date-time" },
+        "price": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "productName", "frequency", "status", "nextDeliveryDate", "price", "createdAt"]
+    },
+    "Notification": {
+      "title": "Mustard Notification",
+      "description": "In-app alerts for orders, moderation, and rewards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["order", "moderation", "loyalty", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "Respect": {
+      "title": "Community Respect",
+      "description": "A 'like' interaction from one user to another's photo.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "RitualLog": {
+      "title": "Daily Ritual Log",
+      "description": "Tracking daily grooming habits for loyalty points and consistency.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskId": { "type": "string", "enum": ["wash", "oil", "balm", "brush"] },
+        "date": { "type": "string", "format": "date", "description": "ISO date string YYYY-MM-DD" },
+        "points": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskId", "date", "points", "createdAt"]
+    },
+    "Inventory": {
+      "title": "Product Inventory",
+      "description": "Calculated supply levels based on usage frequency.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "estimatedLevel": { "type": "number", "description": "0-100 percentage" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "estimatedLevel"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Rank",
+      "description": "Public ritual performance data.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "streak": { "type": "number" },
+        "totalXP": { "type": "number" }
+      },
+      "required": ["userId", "userName", "streak", "totalXP"]
+    },
+    "Order": {
+      "title": "Mustard Order",
+      "description": "Purchase record for grooming supplies.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "shipped", "delivered"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "productName", "amount", "status", "createdAt"]
+    },
+    "Broadcast": {
+      "title": "Global Frequency Broadcast",
+      "description": "Official updates from Mr Mustard HQ (Posts, Events, Stockists).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["post", "event", "product", "stockist"] },
+        "link": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "createdAt"]
+    },
+    "Video": {
+      "title": "Exclusive Academy Video",
+      "description": "Premium video content for Beard Ambassadors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string", "format": "uri" },
+        "thumbnailUrl": { "type": "string", "format": "uri" },
+        "duration": { "type": "string" },
+        "category": { "type": "string", "enum": ["tutorial", "documentary", "insider"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "videoUrl", "category", "createdAt"]
+    },
+    "User": {
+      "title": "Mr Mustard Member",
+      "description": "User profile with role and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "ambassador", "admin"] },
+        "ambassadorTier": { "type": "string", "enum": ["recruit", "legend", "grand_mustard"] },
+        "commissionRate": { "type": "number", "description": "Percentage value (e.g. 10, 15, 20)" },
+        "avatar": { "type": "string" },
+        "shippingAddress": {
+          "type": "object",
+          "properties": {
+            "address_1": { "type": "string" },
+            "address_2": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "postcode": { "type": "string" },
+            "country": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "StylePreview": {
+      "title": "AI Style Projection",
+      "description": "A preview of the user with a specific beard style.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "originalImageUrl": { "type": "string" },
+        "projectedImageUrl": { "type": "string" },
+        "styleName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "originalImageUrl", "projectedImageUrl", "styleName", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "Contact Inquiry",
+      "description": "A message sent via the contact form on the website.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string", "enum": ["Support", "Wholesale", "Press", "Other"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["unread", "processing", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "Secure Transmission",
+      "description": "A two-way direct message between a member and HQ Command.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "content": { "type": "string" },
+        "isAdmin": { "type": "boolean" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "senderId", "content", "isAdmin", "isRead", "createdAt"]
+    },
+    "AffiliateStat": {
+      "title": "Affiliate Intelligence",
+      "description": "Performance metrics for an ambassador's referral network.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "clicks": { "type": "number" },
+        "conversions": { "type": "number" },
+        "revenue": { "type": "number" },
+        "referralCode": { "type": "string" },
+        "sliceWpUrl": { "type": "string", "format": "uri" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "clicks", "conversions", "revenue"]
+    },
+    "BeardDiaryEntry": {
+      "title": "Beard Diary Entry",
+      "description": "Daily routing validation, photo progress, notes, and AI feedback.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date", "description": "ISO date string YYYY-MM-DD" },
+        "routineCompleted": { "type": "boolean" },
+        "comment": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "aiFeedback": { "type": "string" },
+        "level": { "type": "number" },
+        "completedDaysCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "routineCompleted", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/beard_diary/{diaryId}": {
+      "schema": "BeardDiaryEntry",
+      "description": "Daily routine logs, notes, photos, and progress towards levels."
+    },
+    "/contacts/{contactId}": {
+      "schema": "ContactMessage",
+      "description": "Public contact form submissions."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Top-level user profile data."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Secure direct messages between user and admin."
+    },
+    "/affiliate_analytics/{userId}": {
+      "schema": "AffiliateStat",
+      "description": "Detailed performance stats for ambassadors."
+    },
+    "/video_vault/{videoId}": {
+      "schema": "Video",
+      "description": "Restricted premium video content for ambassadors."
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": "Broadcast",
+      "description": "Global official news and updates."
+    },
+    "/users/{userId}/progress_photos/{photoId}": {
+      "schema": "UserPhoto",
+      "description": "Private progress tracking photos for individual members."
+    },
+    "/users/{userId}/style_previews/{previewId}": {
+      "schema": "StylePreview",
+      "description": "Private AI style projections."
+    },
+    "/community_gallery/{photoId}": {
+      "schema": "UserPhoto",
+      "description": "Public photos showcasing the brand in lifestyle settings."
+    },
+    "/community_gallery/{photoId}/respects/{userId}": {
+      "schema": "Respect",
+      "description": "User respects for a specific community photo."
+    },
+    "/users/{userId}/subscriptions/{subId}": {
+      "schema": "Subscription",
+      "description": "Auto-restock subscriptions for the user."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "In-app status notifications for users."
+    },
+    "/users/{userId}/ritual_logs/{logId}": {
+      "schema": "RitualLog",
+      "description": "Daily completion logs for grooming rituals."
+    },
+    "/users/{userId}/inventory/{invId}": {
+      "schema": "Inventory",
+      "description": "Supply tracking for the user."
+    },
+    "/leaderboard/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global ritual rankings."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Purchase history for the user."
+    }
+  }
+}

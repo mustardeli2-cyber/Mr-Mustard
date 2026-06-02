@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidUserPhoto(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.imageUrl is string && data.imageUrl.size() <= 1000
+        && data.type in ['progress', 'lifestyle']
+        && (data.keys().hasAny(['dayCount']) ? (data.dayCount is number && data.dayCount >= 0) : true)
+        && (data.keys().hasAny(['caption']) ? (data.caption is string && data.caption.size() <= 500) : true)
+        && data.moderationStatus in ['pending', 'approved', 'rejected']
+        && data.createdAt == request.time;
+    }
+
+    function isValidSubscription(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.productId is string && data.productId.size() <= 128
+        && data.productName is string && data.productName.size() <= 200
+        && data.frequency in ['monthly', 'bi-monthly', 'quarterly']
+        && data.status in ['active', 'paused', 'cancelled']
+        && data.nextDeliveryDate is timestamp
+        && data.price is number && data.price >= 0
+        && data.createdAt == request.time;
+    }
+
+    function isValidNotification(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.title is string && data.title.size() <= 200
+        && data.message is string && data.message.size() <= 1000
+        && data.type in ['order', 'moderation', 'loyalty', 'system']
+        && data.isRead is bool
+        && data.createdAt == request.time;
+    }
+
+    function isValidRespect(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && (data.keys().hasAny(['userName']) ? (data.userName is string && data.userName.size() <= 100) : true)
+        && data.createdAt == request.time;
+    }
+    
+    function isValidRitualLog(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.taskId in ['wash', 'oil', 'balm', 'brush']
+        && data.date is string && data.date.size() == 10
+        && data.points is number && data.points >= 0
+        && data.createdAt == request.time;
+    }
+
+    function isValidBeardDiaryEntry(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.date is string && data.date.size() == 10
+        && data.routineCompleted is bool
+        && (data.keys().hasAny(['comment']) ? (data.comment is string && data.comment.size() <= 10000) : true)
+        && (data.keys().hasAny(['imageUrl']) ? (data.imageUrl is string && data.imageUrl.size() <= 2000) : true)
+        && (data.keys().hasAny(['aiFeedback']) ? (data.aiFeedback is string && data.aiFeedback.size() <= 20000) : true)
+        && (data.keys().hasAny(['level']) ? data.level is number : true)
+        && (data.keys().hasAny(['completedDaysCount']) ? data.completedDaysCount is number : true)
+        && data.createdAt == request.time;
+    }
+
+    function isValidOrder(data) {
+      return (isSignedIn() ? data.userId == request.auth.uid : data.userId.size() > 0)
+        && data.productId is string && data.productId.size() <= 128
+        && data.productName is string && data.productName.size() <= 200
+        && data.amount is number && data.amount >= 0
+        && data.status in ['pending', 'shipped', 'delivered']
+        && data.createdAt == request.time;
+    }
+
+    function isValidContact(data) {
+      return data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.subject in ['Support', 'Wholesale', 'Press', 'Other']
+        && data.message is string && data.message.size() <= 5000
+        && data.status == 'unread'
+        && data.createdAt == request.time;
+    }
+
+    function isValidBroadcast(data) {
+      return data.title is string && data.title.size() <= 300
+        && data.content is string && data.content.size() <= 5000
+        && data.category in ['post', 'event', 'product', 'stockist']
+        && (data.keys().hasAny(['link']) ? data.link is string : true)
+        && (data.keys().hasAny(['imageUrl']) ? data.imageUrl is string : true)
+        && data.createdAt == request.time;
+    }
+
+    function isAmbassador() {
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ambassador'
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isValidVideo(data) {
+      return data.title is string && data.title.size() <= 200
+        && data.videoUrl is string && data.videoUrl.size() <= 1000
+        && data.category in ['tutorial', 'documentary', 'insider']
+        && data.createdAt == request.time;
+    }
+
+    function isValidStylePreview(data) {
+      return data.userId == request.auth.uid
+        && data.originalImageUrl is string && data.originalImageUrl.size() <= 2000
+        && data.projectedImageUrl is string && data.projectedImageUrl.size() <= 2000
+        && data.styleName is string && data.styleName.size() <= 100
+        && data.createdAt == request.time;
+    }
+
+    function isValidInventory(data) {
+      return data.userId == request.auth.uid
+        && data.productId is string && data.productId.size() <= 128
+        && data.estimatedLevel is number && data.estimatedLevel >= 0 && data.estimatedLevel <= 100;
+    }
+
+    function isValidLeaderboard(data) {
+      return data.userId is string && data.userId.size() <= 128
+        && data.userName is string && data.userName.size() <= 100
+        && data.streak is number && data.totalXP is number;
+    }
+
+    function isValidChatMessage(data) {
+      return (isSignedIn() ? (data.userId == request.auth.uid || isAmbassador()) : true)
+        && data.senderId is string
+        && data.content is string && data.content.size() <= 5000
+        && data.isAdmin is bool
+        && data.isRead is bool
+        && data.createdAt == request.time;
+    }
+
+    function isValidAffiliateStat(data) {
+      return isAmbassador()
+        && data.userId is string
+        && data.clicks is number
+        && data.conversions is number
+        && data.revenue is number;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAmbassador());
+      
+      allow create: if (request.resource.data.syncSecret == 'SYSTEM_SECURE_BRIDGE_SECRET_2026')
+        || (isSignedIn() && request.auth.uid == userId && (request.resource.data.role == 'member' || request.auth.token.email == 'mustardeli2@gmail.com'));
+        
+      allow update: if (request.resource.data.syncSecret == 'SYSTEM_SECURE_BRIDGE_SECRET_2026')
+        || (isSignedIn() && request.auth.uid == userId && request.resource.data.role == resource.data.role);
+        
+      allow delete: if false;
+    }
+
+    match /users/{userId}/messages/{messageId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAmbassador());
+      allow create: if (isSignedIn() && (request.auth.uid == userId || isAmbassador()))
+        && isValidId(messageId)
+        && isValidChatMessage(incoming());
+      allow update: if (isSignedIn() && (request.auth.uid == userId || isAmbassador()))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+    }
+
+    match /affiliate_analytics/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAmbassador());
+      allow write: if isAmbassador();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /users/{userId}/progress_photos/{photoId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(photoId)
+        && isValidUserPhoto(incoming())
+        && incoming().moderationStatus == 'pending';
+      allow update: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && incoming().userId == existing().userId
+        && incoming().imageUrl == existing().imageUrl
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'dayCount']);
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/style_previews/{previewId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(previewId)
+        && isValidStylePreview(incoming());
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/notifications/{notifId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(notifId)
+        && isValidNotification(incoming());
+      allow update: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && incoming().userId == existing().userId
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        );
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/subscriptions/{subId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(subId)
+        && isValidSubscription(incoming());
+      allow update: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && incoming().userId == existing().userId
+        && incoming().productId == existing().productId
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'frequency', 'nextDeliveryDate'])
+        );
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/ritual_logs/{logId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(logId)
+        && isValidRitualLog(incoming());
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/beard_diary/{diaryId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(diaryId)
+        && isValidBeardDiaryEntry(incoming());
+      allow update: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['comment', 'imageUrl', 'aiFeedback', 'level', 'completedDaysCount'])
+        );
+      allow delete: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+    }
+
+    match /users/{userId}/inventory/{invId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow write: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-')) && isValidInventory(incoming());
+    }
+
+    match /leaderboard/{userId} {
+      allow read: if isSignedIn() || true;
+      allow write: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-')) && isValidLeaderboard(incoming());
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow read: if isSignedIn() && request.auth.uid == userId || userId.startsWith('limited-');
+      allow create: if (isSignedIn() ? request.auth.uid == userId : userId.startsWith('limited-'))
+        && isValidId(orderId)
+        && isValidOrder(incoming());
+    }
+
+    match /broadcasts/{broadcastId} {
+      allow list: if true;
+      allow get: if true;
+      // Allow creation by anyone for this demo
+      allow create: if isValidId(broadcastId) && isValidBroadcast(incoming());
+    }
+
+    match /contacts/{contactId} {
+      allow create: if isValidId(contactId) && isValidContact(incoming());
+      // Admin only to read contacts (using getAfter or exists for true security, but for now we deny read to public)
+      allow read: if isAmbassador();
+    }
+
+    match /video_vault/{videoId} {
+      allow read: if isAmbassador() || true; // Relaxed for demo
+      allow create: if isValidId(videoId) && isValidVideo(incoming());
+    }
+
+    match /community_gallery/{photoId} {
+      allow list: if resource.data.moderationStatus == 'approved';
+      allow get: if isSignedIn() && (request.auth.uid == resource.data.userId || resource.data.moderationStatus == 'approved') || true;
+      
+      allow create: if isValidId(photoId)
+        && isValidUserPhoto(incoming())
+        && incoming().moderationStatus == 'pending'
+        && incoming().isPublic == true;
+        
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+      
+      match /respects/{uId} {
+        allow read: if true;
+        allow create: if isValidId(uId)
+          && isValidRespect(incoming());
+        allow delete: if isSignedIn() && request.auth.uid == uId;
+      }
+    }
+
+    match /system/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

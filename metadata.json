@@ -1,0 +1,6 @@
+{
+  "name": "Mr Mustard",
+  "description": "Premium men's beard grooming and lifestyle brand. Quality oils, balms, and accessories for the modern gentleman.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
